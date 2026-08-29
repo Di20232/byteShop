@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Novo produto' if novo else 'Editar produto' }} - Mercadinho{% endblock %}
+{% block conteudo %}
+<h1 class="h5 fw-bold mb-3">{{ 'Cadastrar produto' if novo else 'Editar ' ~ produto.nome }}</h1>
+
+<form method="post" data-envio-unico>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="nome">Nome do produto</label>
+    <input class="form-control" id="nome" name="nome" value="{{ produto.nome or '' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="categoria">Esse produto estraga rápido?</label>
+    <select class="form-select" id="categoria" name="categoria">
+      <option value="perecivel" {{ 'selected' if produto.categoria == 'perecivel' }}>
+        Sim, tem data de validade
+      </option>
+      <option value="nao_perecivel" {{ 'selected' if produto.categoria != 'perecivel' }}>
+        Não, dura bastante
+      </option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="unidade_medida">Como você conta</label>
+    <input class="form-control" id="unidade_medida" name="unidade_medida"
+           value="{{ produto.unidade_medida or 'un' }}" placeholder="un, kg, cx, fardo">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="limite_minimo">Quantidade mínima (dia normal)</label>
+    <input class="form-control" id="limite_minimo" name="limite_minimo" inputmode="decimal"
+           value="{{ produto.limite_minimo|qtd if produto.limite_minimo is not none else '0' }}">
+    <div class="form-text">Quando ficar nessa quantidade ou menos, o sistema avisa.</div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="limite_minimo_fim_de_semana">
+      Quantidade mínima na sexta, sábado e véspera de feriado
+    </label>
+    <input class="form-control" id="limite_minimo_fim_de_semana" name="limite_minimo_fim_de_semana"
+           inputmode="decimal"
+           value="{{ produto.limite_minimo_fim_de_semana|qtd if produto.limite_minimo_fim_de_semana is not none else '' }}">
+    <div class="form-text">Deixe vazio para usar sempre a quantidade normal.</div>
+  </div>
+
+  <div class="form-check form-switch mb-3">
+    <input class="form-check-input" type="checkbox" role="switch" id="essencial_fim_de_semana"
+           name="essencial_fim_de_semana" {{ 'checked' if produto.essencial_fim_de_semana }}>
+    <label class="form-check-label" for="essencial_fim_de_semana">
+      Não pode faltar no fim de semana
+    </label>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="dias_alerta_validade">Avisar quantos dias antes de vencer</label>
+    <input class="form-control" id="dias_alerta_validade" name="dias_alerta_validade" inputmode="numeric"
+           value="{{ produto.dias_alerta_validade or '' }}" placeholder="3">
+    <div class="form-text">Deixe vazio para usar o padrão da loja.</div>
+  </div>
+
+  <div class="row">
+    <div class="col-6 mb-3">
+      <label class="form-label fw-semibold" for="preco_custo">Quanto você paga (R$)</label>
+      <input class="form-control" id="preco_custo" name="preco_custo" inputmode="decimal"
+             value="{{ produto.preco_custo or '0' }}">
+    </div>
+    <div class="col-6 mb-3">
+      <label class="form-label fw-semibold" for="preco_venda">Quanto você vende (R$)</label>
+      <input class="form-control" id="preco_venda" name="preco_venda" inputmode="decimal"
+             value="{{ produto.preco_venda or '0' }}">
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="responsavel_padrao_id">Quem cuida desse produto</label>
+    <select class="form-select" id="responsavel_padrao_id" name="responsavel_padrao_id">
+      <option value="">Ninguém</option>
+      {% for usuario in usuarios %}
+      <option value="{{ usuario.id }}" {{ 'selected' if produto.responsavel_padrao_id == usuario.id }}>
+        {{ usuario.nome }} — {{ usuario.papel_rotulo }}
+      </option>
+      {% endfor %}
+    </select>
+    <div class="form-text">Só essa pessoa recebe o aviso de reposição desse produto.</div>
+  </div>
+
+  <div class="form-check form-switch mb-4">
+    <input class="form-check-input" type="checkbox" role="switch" id="ativo" name="ativo"
+           {{ 'checked' if produto.ativo or produto.id is none }}>
+    <label class="form-check-label" for="ativo">Produto em uso na loja</label>
+  </div>
+
+  <button class="btn btn-success btn-lg-toque w-100" type="submit">Salvar</button>
+  <a class="btn btn-link w-100 mt-2" href="{{ url_for('produtos.listar') }}">Voltar</a>
+</form>
+{% endblock %}

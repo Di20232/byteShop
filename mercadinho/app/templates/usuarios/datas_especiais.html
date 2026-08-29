@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Feriados e datas - Mercadinho{% endblock %}
+{% block conteudo %}
+<h1 class="h5 fw-bold mb-1">🎉 Feriados e datas de movimento</h1>
+<p class="text-muted">
+  No dia cadastrado e também na véspera, o sistema usa a quantidade mínima de fim de semana.
+</p>
+
+<form method="post" class="row g-2 mb-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="col-12 col-md-4">
+    <input class="form-control" type="date" name="data" required>
+  </div>
+  <div class="col-12 col-md-5">
+    <input class="form-control" name="descricao" placeholder="Ex: Dia das Mães" required>
+  </div>
+  <div class="col-12 col-md-3">
+    <button class="btn btn-success w-100" type="submit">Adicionar</button>
+  </div>
+</form>
+
+<div class="list-group">
+  {% for item in datas %}
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div>
+      <div class="fw-semibold">{{ item.descricao }}</div>
+      <small class="text-muted">{{ item.data|data }}</small>
+    </div>
+    <form method="post" action="{{ url_for('usuarios.remover_data', data_id=item.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-danger" type="submit">Remover</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="text-muted">Nenhuma data cadastrada.</p>
+  {% endfor %}
+</div>
+{% endblock %}

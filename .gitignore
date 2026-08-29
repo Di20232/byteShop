@@ -2,3 +2,7 @@
 # (pastas site-*), que não fazem parte deste repositório.
 site-*/
 .claude/
+
+# Ambientes virtuais locais
+.venv*/
+venv/

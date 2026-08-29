@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar - Mercadinho{% endblock %}
+{% block conteudo %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-5">
+    <div class="text-center my-4">
+      <div style="font-size:3.5rem">🛒</div>
+      <h1 class="h4 fw-bold text-verde">Mercadinho do Seu João</h1>
+      <p class="text-muted">Controle de estoque</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" data-envio-unico>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="login">Seu usuário</label>
+            <input class="form-control" id="login" name="login" autocomplete="username"
+                   autocapitalize="none" required autofocus>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold" for="senha">Sua senha</label>
+            <input class="form-control" id="senha" name="senha" type="password"
+                   autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-success btn-lg-toque w-100" type="submit">Entrar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

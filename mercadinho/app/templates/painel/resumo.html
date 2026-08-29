@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block titulo %}Resumo geral - Mercadinho{% endblock %}
+{% block conteudo %}
+
+<h1 class="h5 fw-bold mb-1">Resumo geral</h1>
+<p class="text-muted">Dia considerado: {{ visao.dia|data }}
+  {% if visao.motivo_pico %} — {{ visao.motivo_pico }}{% endif %}
+</p>
+
+<div class="row g-3">
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">🔴 O que está acabando</div>
+      <ul class="list-group list-group-flush">
+        {% for linha in visao.linhas if linha.situacao == 'critico' %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ linha.produto.nome }}</span>
+          <span class="fw-bold text-danger">
+            {{ linha.saldo|qtd }} / mín. {{ linha.limite|qtd }}
+          </span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">Nada acabando. Tudo certo.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">📅 O que vai vencer</div>
+      <ul class="list-group list-group-flush">
+        {% for lote, dias in vencendo %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ lote.produto.nome }} <small class="text-muted">({{ lote.quantidade|qtd }} {{ lote.produto.unidade_medida }})</small></span>
+          <span class="fw-bold {% if dias < 0 %}text-danger{% else %}text-warning{% endif %}">
+            {% if dias < 0 %}venceu{% elif dias == 0 %}hoje{% else %}{{ dias }} dia(s){% endif %}
+          </span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">Nada perto de vencer.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">🥩 Parado no balcão (risco de perder)</div>
+      <ul class="list-group list-group-flush">
+        {% for lote, dias in parados %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ lote.produto.nome }}</span>
+          <span class="fw-bold text-warning">{{ dias }} dia(s) sem sair</span>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">Nada parado.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">📝 O que precisa comprar</div>
+      <ul class="list-group list-group-flush">
+        {% for item in lista %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <span class="fw-semibold">{{ item.produto.nome }}</span>
+            <span>{{ item.quantidade_sugerida|qtd }} {{ item.produto.unidade_medida }}</span>
+          </div>
+          <small class="text-muted">{{ item.justificativa }}</small>
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">Não precisa comprar nada agora.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">🔔 Quem vai receber o aviso</div>
+      <ul class="list-group list-group-flush">
+        {% for alerta in alertas %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <span class="fw-semibold">{{ alerta.produto.nome }}</span>
+            <span class="badge bg-secondary">
+              {{ alerta.destinatario.nome if alerta.destinatario else 'Sem responsável' }}
+            </span>
+          </div>
+          <small class="text-muted">{{ alerta.mensagem }}</small>
+          {% if alerta.enviado_telegram %}
+            <span class="badge bg-info text-dark">enviado no Telegram</span>
+          {% endif %}
+        </li>
+        {% else %}
+        <li class="list-group-item text-muted">Nenhum aviso pendente.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">📉 Perdas do mês</div>
+      <div class="card-body">
+        <div class="display-6 fw-bold text-danger">{{ perdas.total_valor|reais }}</div>
+        <p class="text-muted mb-3">
+          {{ perdas.total_quantidade|qtd }} unidade(s) perdidas entre
+          {{ perdas.inicio|data }} e {{ perdas.fim|data }}
+        </p>
+        <ul class="list-unstyled mb-0">
+          {% for item in perdas.por_motivo %}
+          <li class="d-flex justify-content-between border-top py-2">
+            <span>{{ item.rotulo }}</span>
+            <span class="fw-semibold">{{ item.valor|reais }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

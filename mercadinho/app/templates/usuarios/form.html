@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Pessoa da loja - Mercadinho{% endblock %}
+{% block conteudo %}
+<h1 class="h5 fw-bold mb-3">{{ usuario.nome or 'Nova pessoa' }}</h1>
+
+<form method="post" data-envio-unico>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="nome">Nome</label>
+    <input class="form-control" id="nome" name="nome" value="{{ usuario.nome or '' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="login">Usuário de acesso</label>
+    <input class="form-control" id="login" name="login" autocapitalize="none"
+           value="{{ usuario.login or '' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="senha">Senha</label>
+    <input class="form-control" id="senha" name="senha" type="password"
+           {{ 'required' if usuario.id is none }}>
+    {% if usuario.id %}<div class="form-text">Deixe vazio para manter a senha atual.</div>{% endif %}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="papel">O que faz na loja</label>
+    <select class="form-select" id="papel" name="papel">
+      {% for papel in papeis %}
+      <option value="{{ papel }}" {{ 'selected' if usuario.papel == papel }}>{{ papeis_rotulo[papel] }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="contato_telegram">Telegram (para receber avisos)</label>
+    <input class="form-control" id="contato_telegram" name="contato_telegram"
+           value="{{ usuario.contato_telegram or '' }}" placeholder="ID do chat no Telegram">
+  </div>
+
+  <div class="form-check form-switch mb-4">
+    <input class="form-check-input" type="checkbox" role="switch" id="ativo" name="ativo"
+           {{ 'checked' if usuario.ativo or usuario.id is none }}>
+    <label class="form-check-label" for="ativo">Pode entrar no sistema</label>
+  </div>
+
+  <button class="btn btn-success btn-lg-toque w-100" type="submit">Salvar</button>
+  <a class="btn btn-link w-100 mt-2" href="{{ url_for('usuarios.listar') }}">Voltar</a>
+</form>
+{% endblock %}

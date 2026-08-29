@@ -1,0 +1,10 @@
+Bootstrap 5.3.3 (licenca MIT) servido pelo proprio sistema, e nao por CDN.
+
+Motivo: a loja pode ficar sem internet boa. Com os arquivos aqui, as telas
+continuam funcionando normalmente na rede local.
+
+Para atualizar:
+  npm pack bootstrap@<versao>
+  tar xzf bootstrap-<versao>.tgz
+  cp package/dist/css/bootstrap.min.css app/static/vendor/bootstrap/css/
+  cp package/dist/js/bootstrap.bundle.min.js app/static/vendor/bootstrap/js/
