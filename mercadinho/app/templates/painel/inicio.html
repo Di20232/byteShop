@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block titulo %}Início - Mercadinho{% endblock %}
+{% block conteudo %}
+
+<h1 class="h5 fw-bold mb-3">Como está o estoque hoje</h1>
+
+{% if visao.dia_de_pico and visao.motivo_pico %}
+<div class="aviso-pico mb-3">
+  <strong>Atenção:</strong> {{ visao.motivo_pico }}.
+  Hoje os produtos de fim de semana precisam de mais estoque que o normal.
+</div>
+{% endif %}
+
+<div class="row g-2 mb-4">
+  <div class="col-4">
+    <div class="contador bg-danger">
+      <div class="numero">{{ visao.contagem.critico }}</div>
+      <div class="rotulo">Tá acabando</div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="contador bg-warning text-dark">
+      <div class="numero">{{ visao.contagem.atencao }}</div>
+      <div class="rotulo">Tá baixando</div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="contador bg-success">
+      <div class="numero">{{ visao.contagem.ok }}</div>
+      <div class="rotulo">Tem bastante</div>
+    </div>
+  </div>
+</div>
+
+{% if alertas %}
+<h2 class="h6 fw-bold">Seus avisos</h2>
+<div class="list-group mb-4">
+  {% for alerta in alertas %}
+  <a class="list-group-item list-group-item-action" href="{{ url_for('alertas.listar') }}">
+    🔔 {{ alerta.mensagem }}
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2 class="h6 fw-bold">Produtos</h2>
+<input class="form-control mb-3" placeholder="Procurar produto..."
+       data-filtro-alvo=".card-produto">
+
+{% for linha in visao.linhas %}
+<div class="card-produto" data-nome="{{ linha.produto.nome }}">
+  <div class="semaforo semaforo-{{ linha.situacao }}"></div>
+  <div class="corpo d-flex justify-content-between align-items-center">
+    <div>
+      <div class="nome">{{ linha.produto.nome }}</div>
+      <small class="text-muted">
+        {{ SITUACAO_ROTULO[linha.situacao] }} · mínimo {{ linha.limite|qtd }} {{ linha.produto.unidade_medida }}
+        {% if linha.produto.responsavel_padrao %}
+          · {{ linha.produto.responsavel_padrao.nome }}
+        {% endif %}
+      </small>
+    </div>
+    <div class="text-end">
+      <div class="saldo text-{{ SITUACAO_COR[linha.situacao] }}">{{ linha.saldo|qtd }}</div>
+      <small class="text-muted">{{ linha.produto.unidade_medida }}</small>
+    </div>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">Nenhum produto cadastrado ainda.</p>
+{% endfor %}
+
+{% endblock %}

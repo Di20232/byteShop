@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Chegou mercadoria - Mercadinho{% endblock %}
+{% block conteudo %}
+<h1 class="h5 fw-bold mb-3">➕ Chegou mercadoria</h1>
+
+<form method="post" data-envio-unico>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="produto_id">O que chegou</label>
+    <select class="form-select" id="produto_id" name="produto_id" required>
+      <option value="">Escolha o produto</option>
+      {% for produto in produtos %}
+      <option value="{{ produto.id }}" data-perecivel="{{ 1 if produto.eh_perecivel else 0 }}">
+        {{ produto.nome }} ({{ produto.unidade_medida }})
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="quantidade">Quantos chegaram</label>
+    <div class="input-group">
+      <button class="btn btn-outline-secondary" type="button" data-passo="-1" data-alvo="quantidade">−</button>
+      <input class="form-control text-center fs-4" id="quantidade" name="quantidade"
+             inputmode="decimal" value="1" required>
+      <button class="btn btn-outline-secondary" type="button" data-passo="1" data-alvo="quantidade">+</button>
+    </div>
+  </div>
+
+  <div class="mb-3 d-none" id="bloco-validade">
+    <label class="form-label fw-semibold" for="data_validade">Vence quando</label>
+    <input class="form-control" type="date" id="data_validade" name="data_validade">
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label fw-semibold" for="origem_compra">Comprou de quem (opcional)</label>
+    <input class="form-control" id="origem_compra" name="origem_compra" placeholder="Ex: Atacado do Zé">
+  </div>
+
+  <button class="btn btn-success btn-lg-toque w-100" type="submit">Anotar entrada</button>
+</form>
+{% endblock %}

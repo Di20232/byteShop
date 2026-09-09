@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Validade e parados - Mercadinho{% endblock %}
+{% block conteudo %}
+<h1 class="h5 fw-bold mb-3">📅 Validade e produtos parados</h1>
+
+<h2 class="h6 fw-bold">Vai vencer</h2>
+<div class="list-group mb-4">
+  {% for lote, dias in vencendo %}
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div>
+      <div class="fw-semibold">{{ lote.produto.nome }}</div>
+      <small class="text-muted">
+        {{ lote.quantidade|qtd }} {{ lote.produto.unidade_medida }}
+        · vence em {{ lote.data_validade|data }}
+        {% if lote.origem_compra %}· {{ lote.origem_compra }}{% endif %}
+      </small>
+    </div>
+    <span class="badge {% if dias < 0 %}bg-danger{% elif dias <= 1 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+      {% if dias < 0 %}venceu há {{ -dias }} dia(s)
+      {% elif dias == 0 %}vence hoje
+      {% elif dias == 1 %}vence amanhã
+      {% else %}faltam {{ dias }} dias{% endif %}
+    </span>
+  </div>
+  {% else %}
+  <p class="text-muted">Nada perto de vencer.</p>
+  {% endfor %}
+</div>
+
+<h2 class="h6 fw-bold">Parado no balcão</h2>
+<p class="text-muted small">Produto que estraga rápido e não teve saída nos últimos dias.</p>
+<div class="list-group">
+  {% for lote, dias in parados %}
+  <div class="list-group-item d-flex justify-content-between align-items-center">
+    <div>
+      <div class="fw-semibold">{{ lote.produto.nome }}</div>
+      <small class="text-muted">
+        {{ lote.quantidade|qtd }} {{ lote.produto.unidade_medida }}
+        · entrou em {{ lote.data_entrada|data }}
+      </small>
+    </div>
+    <span class="badge bg-warning text-dark">{{ dias }} dia(s) sem sair</span>
+  </div>
+  {% else %}
+  <p class="text-muted">Nada parado.</p>
+  {% endfor %}
+</div>
+{% endblock %}

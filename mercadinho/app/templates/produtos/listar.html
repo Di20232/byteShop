@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Produtos - Mercadinho{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h5 fw-bold mb-0">Produtos</h1>
+  {% if current_user.papel in ['admin', 'operador'] %}
+  <a class="btn btn-success" href="{{ url_for('produtos.novo') }}">+ Novo</a>
+  {% endif %}
+</div>
+
+<form class="mb-3" method="get">
+  <input class="form-control" name="busca" value="{{ busca }}" placeholder="Procurar produto...">
+</form>
+
+<div class="list-group">
+  {% for produto in produtos %}
+  <div class="list-group-item">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <div class="fw-semibold">
+          {{ produto.nome }}
+          {% if not produto.ativo %}<span class="badge bg-secondary">desativado</span>{% endif %}
+          {% if produto.essencial_fim_de_semana %}<span class="badge bg-warning text-dark">não pode faltar</span>{% endif %}
+        </div>
+        <small class="text-muted d-block">{{ produto.categoria_rotulo }}</small>
+        <small class="text-muted d-block">
+          Mínimo: {{ produto.limite_minimo|qtd }}
+          {% if produto.limite_minimo_fim_de_semana is not none %}
+            · fim de semana: {{ produto.limite_minimo_fim_de_semana|qtd }}
+          {% endif %}
+          {{ produto.unidade_medida }}
+        </small>
+        <small class="text-muted d-block">
+          Responsável: {{ produto.responsavel_padrao.nome if produto.responsavel_padrao else 'ninguém' }}
+        </small>
+      </div>
+      <div class="text-end">
+        <div class="fs-4 fw-bold">{{ saldos.get(produto.id, 0)|qtd }}</div>
+        <small class="text-muted">{{ produto.unidade_medida }}</small>
+        {% if current_user.papel in ['admin', 'operador'] %}
+        <div class="mt-2">
+          <a class="btn btn-sm btn-outline-secondary"
+             href="{{ url_for('produtos.editar', produto_id=produto.id) }}">Editar</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-muted">Nenhum produto encontrado.</p>
+  {% endfor %}
+</div>
+{% endblock %}

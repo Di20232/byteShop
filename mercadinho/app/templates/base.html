@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b5e20">
+  <title>{% block titulo %}Mercadinho do Seu João{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+  <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<nav class="navbar navbar-dark bg-verde sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="{{ url_for('painel.inicio') }}">🛒 Mercadinho</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</nav>
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="menu">
+  <div class="offcanvas-header bg-verde text-white">
+    <div>
+      <div class="fw-bold">{{ current_user.nome }}</div>
+      <small>{{ current_user.papel_rotulo }}</small>
+    </div>
+    <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush">
+      <a class="list-group-item list-group-item-action" href="{{ url_for('painel.inicio') }}">🏠 Início</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('alertas.listar') }}">🔔 Meus avisos</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('estoque.saida') }}">➖ Saiu / vendeu</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('estoque.perda') }}">🗑️ Perdeu</a>
+      {% if current_user.papel in ['admin', 'operador'] %}
+      <a class="list-group-item list-group-item-action" href="{{ url_for('estoque.entrada') }}">➕ Chegou mercadoria</a>
+      {% endif %}
+      <a class="list-group-item list-group-item-action" href="{{ url_for('compras.lista') }}">📝 Lista de compras</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('estoque.validade') }}">📅 Validade e parados</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('produtos.listar') }}">📦 Produtos</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('estoque.movimentos') }}">🧾 O que foi lançado</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('relatorios.perdas') }}">📉 Relatório de perdas</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('painel.resumo') }}">📊 Resumo geral</a>
+      {% if current_user.eh_admin %}
+      <a class="list-group-item list-group-item-action" href="{{ url_for('usuarios.listar') }}">👥 Pessoas da loja</a>
+      <a class="list-group-item list-group-item-action" href="{{ url_for('usuarios.datas_especiais') }}">🎉 Feriados e datas</a>
+      {% endif %}
+      <a class="list-group-item list-group-item-action text-danger" href="{{ url_for('auth.sair') }}">🚪 Sair</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<main class="container py-3 {% if current_user.is_authenticated %}pb-nav{% endif %}">
+  {% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% for categoria, texto in mensagens %}
+      <div class="alert alert-{{ categoria }} alert-dismissible fade show" role="alert">
+        {{ texto }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block conteudo %}{% endblock %}
+</main>
+
+{% if current_user.is_authenticated %}
+<nav class="barra-inferior d-flex">
+  <a href="{{ url_for('painel.inicio') }}"><span>🏠</span>Início</a>
+  <a href="{{ url_for('alertas.listar') }}"><span>🔔</span>Avisos</a>
+  <a href="{{ url_for('estoque.saida') }}"><span>➖</span>Saiu</a>
+  <a href="{{ url_for('compras.lista') }}"><span>📝</span>Comprar</a>
+</nav>
+{% endif %}
+
+<script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

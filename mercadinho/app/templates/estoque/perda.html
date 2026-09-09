@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Perdeu - Mercadinho{% endblock %}
+{% block conteudo %}
+<h1 class="h5 fw-bold mb-3">🗑️ Perdeu produto</h1>
+<p class="text-muted">O sistema soma sozinho quanto isso custou no mês.</p>
+
+<form method="post" data-envio-unico>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="produto_id">Qual produto</label>
+    <select class="form-select" id="produto_id" name="produto_id" required>
+      <option value="">Escolha o produto</option>
+      {% for produto in produtos %}
+      <option value="{{ produto.id }}">
+        {{ produto.nome }} — tem {{ saldos.get(produto.id, 0)|qtd }} {{ produto.unidade_medida }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="quantidade">Quantos se perderam</label>
+    <div class="input-group">
+      <button class="btn btn-outline-secondary" type="button" data-passo="-1" data-alvo="quantidade">−</button>
+      <input class="form-control text-center fs-4" id="quantidade" name="quantidade"
+             inputmode="decimal" value="1" required>
+      <button class="btn btn-outline-secondary" type="button" data-passo="1" data-alvo="quantidade">+</button>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label fw-semibold">O que aconteceu</label>
+    {% for motivo in motivos %}
+    <div class="form-check p-0 mb-2">
+      <input class="btn-check" type="radio" name="motivo" id="motivo-{{ motivo }}"
+             value="{{ motivo }}" required>
+      <label class="btn btn-outline-danger w-100 btn-lg-toque" for="motivo-{{ motivo }}">
+        {{ motivos_rotulo[motivo] }}
+      </label>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="mb-4">
+    <label class="form-label fw-semibold" for="observacao">Observação (opcional)</label>
+    <input class="form-control" id="observacao" name="observacao">
+  </div>
+
+  <button class="btn btn-danger btn-lg-toque w-100" type="submit">Anotar perda</button>
+</form>
+{% endblock %}
